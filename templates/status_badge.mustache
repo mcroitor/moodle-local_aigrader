@@ -1,0 +1,32 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_essay_ai_grader/status_badge
+
+    Bootstrap 5 badge showing the AI review lifecycle status for an essay slot.
+
+    Example context (json):
+    {
+        "status": "ai_drafted",
+        "label": "AI-Drafted",
+        "is_ai_drafted": true
+    }
+}}
+<span class="badge local-essay-ai-status-badge {{#badgeclass}}{{badgeclass}}{{/badgeclass}}{{^badgeclass}}{{#is_awaiting_review}}bg-secondary{{/is_awaiting_review}}{{#is_queued}}bg-info text-dark{{/is_queued}}{{#is_ai_drafted}}bg-warning text-dark{{/is_ai_drafted}}{{#is_teacher_finalized}}bg-success{{/is_teacher_finalized}}{{#is_failed}}bg-danger{{/is_failed}}{{/badgeclass}}"
+      data-ai-status="{{status}}">
+    {{label}}
+</span>

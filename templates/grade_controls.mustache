@@ -1,0 +1,58 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_essay_ai_grader/grade_controls
+
+    Controls injected beneath an essay manual grading comment editor.
+
+    Example context (json):
+    {
+        "qubaid": 42,
+        "slot": 1,
+        "sandbox": false,
+        "buttonlabel": "Grade with AI",
+        "sandboxnotice": "Sandbox mode: AI output is a preview only."
+    }
+}}
+<div class="local-essay-ai-grader-controls mt-2 mb-2 p-2 border rounded bg-light"
+     data-qubaid="{{qubaid}}"
+     data-slot="{{slot}}">
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <button type="button"
+                class="btn btn-outline-primary btn-sm"
+                data-action="grade-with-ai"
+                data-qubaid="{{qubaid}}"
+                data-slot="{{slot}}">
+            <span class="spinner-border spinner-border-sm d-none me-1" role="status" aria-hidden="true" data-ai-spinner></span>
+            <span data-ai-button-label>{{#buttonlabel}}{{.}}{{/buttonlabel}}{{^buttonlabel}}{{#str}}button_grade_with_ai, local_essay_ai_grader{{/str}}{{/buttonlabel}}</span>
+        </button>
+        <span class="local-essay-ai-status-slot" data-ai-status-slot>
+            {{#statusbadge}}
+                {{> local_essay_ai_grader/status_badge}}
+            {{/statusbadge}}
+        </span>
+        <span class="local-essay-ai-score-hint badge bg-info text-dark d-none"
+              data-ai-score-hint
+              role="status"
+              aria-live="polite"></span>
+    </div>
+    {{#sandbox}}
+        <div class="alert alert-warning py-1 px-2 mt-2 mb-0 small" role="alert">
+            {{#sandboxnotice}}{{.}}{{/sandboxnotice}}{{^sandboxnotice}}Sandbox mode: AI output is a preview only.{{/sandboxnotice}}
+        </div>
+    {{/sandbox}}
+</div>

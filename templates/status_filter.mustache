@@ -1,0 +1,48 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_essay_ai_grader/status_filter
+
+    Filter toolbar for filtering essays by AI review status on manual grading pages.
+
+    Example context (json):
+    {
+        "label": "Filter by AI status:",
+        "options": [
+            {"value": "all", "text": "All", "active": true, "hascount": true, "count": 5}
+        ]
+    }
+}}
+<div class="local-essay-ai-status-filter card mb-3" data-region="ai-status-filter">
+    <div class="card-body py-2 px-3 d-flex flex-wrap align-items-center gap-2">
+        <span class="fw-semibold small me-1">{{label}}</span>
+        <div class="btn-group btn-group-sm flex-wrap" role="group" aria-label="{{label}}">
+            {{#options}}
+                <button type="button"
+                        class="btn {{#active}}btn-primary active{{/active}}{{^active}}btn-outline-secondary{{/active}}"
+                        data-action="filter-ai-status"
+                        data-status="{{value}}"
+                        aria-pressed="{{#active}}true{{/active}}{{^active}}false{{/active}}">
+                    {{text}}
+                    {{#hascount}}
+                        <span class="badge bg-light text-dark ms-1" data-filter-count="{{value}}">{{count}}</span>
+                    {{/hascount}}
+                </button>
+            {{/options}}
+        </div>
+    </div>
+</div>

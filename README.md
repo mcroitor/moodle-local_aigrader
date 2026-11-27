@@ -1,6 +1,6 @@
 # Essay AI Grader (`local_essay_ai_grader`)
 
-AI-assisted essay grading and rubric suggestion plugin for **Moodle 5.1** (`MOODLE_501_STABLE`).
+AI-assisted essay grading and rubric suggestion plugin for **Moodle 5.1 and later**.
 
 `local_essay_ai_grader` helps teachers draft constructive, rubric-aligned feedback and generate grading guidelines while keeping every grading decision strictly under human control.
 
@@ -23,41 +23,17 @@ AI-assisted essay grading and rubric suggestion plugin for **Moodle 5.1** (`MOOD
 
 | Component | Version / Requirement |
 | :--- | :--- |
-| **Moodle** | `5.1` (`MOODLE_501_STABLE`, `$plugin->requires = 2025071100`, web root `/var/www/html/public`) |
-| **PHP** | `8.4` with extensions `curl`, `exif`, `gd`, `intl`, `mbstring`, `mysqli`, `opcache`, `soap`, `sodium`, `xml`, `zip` |
-| **Database** | MariaDB `12.2.x` (utf8mb4) or equivalent Moodle-supported DB |
-| **AI Subsystem** | At least one enabled Moodle `core_ai` provider supporting `generate_text` (e.g., Ollama, OpenAI, Azure AI) |
+| **Moodle** | Minimum 5.1 (`$plugin->requires = 2025071100`); also tested with Moodle 5.3 |
+| **PHP and database** | Versions and extensions required by your Moodle installation |
+| **AI Subsystem** | At least one enabled Moodle `core_ai` provider supporting `generate_text` |
 | **Plugin Release** | `1.1.0` (`2026111900`, `MATURITY_BETA`) |
 
 ---
 
 ## Installation
 
-### Option A: Docker Quickstart (Recommended)
-
-The repository includes production-like (`compose.yaml`) and local bind-mount (`compose.dev.yaml`) Docker setups for Moodle 5.1, MariaDB 12.2, Nginx 1.29, and PHP 8.4-FPM.
-
-1. Review `.env` in the repository root (ensure `NGINX_PORT` matches the port in `MOODLE_WWW`, e.g., `NGINX_PORT=80` and `MOODLE_WWW=http://localhost`).
-2. Start the stack:
-
-```bash
-docker compose -f compose.dev.yaml up --build -d
-```
-
-3. Watch initialization logs until `init` finishes installing Moodle 5.1 and running `admin/cli/upgrade.php`:
-
-```bash
-docker compose -f compose.dev.yaml logs -f init
-```
-
-4. Open `http://localhost` (or your configured `MOODLE_WWW`) and sign in with `MOODLE_ADMIN_USER` / `MOODLE_ADMIN_PASSWORD` from `.env`.
-
-> See [`ADMIN_GUIDE.md`](../../docs/ADMIN_GUIDE.md) for full details on Docker secrets, local bind mounts, and connecting host Ollama.
-
-### Option B: Manual Installation into Existing Moodle 5.1
-
-1. Copy `local_aigrader/local/essay_ai_grader` to `<moodle_root>/public/local/essay_ai_grader`.
-2. Run Moodle's CLI upgrade (or visit **Site Administration > Notifications**):
+1. Copy the plugin files (including `version.php`) into the `local/essay_ai_grader` directory under your Moodle installation's web root. Depending on the installation layout, this may be `<moodle_root>/public/local/essay_ai_grader` or `<moodle_root>/local/essay_ai_grader`.
+2. From the Moodle installation root, run the CLI upgrade (or visit **Site Administration > Notifications**):
 
 ```bash
 php admin/cli/upgrade.php --non-interactive
@@ -76,9 +52,7 @@ php admin/cli/purge_caches.php
 This plugin does **not** store API keys or provider endpoints directly. Configure AI providers in Moodle core:
 
 1. Go to **Site Administration > General > AI > AI providers** (`/admin/settings.php?section=aiprovider`).
-2. Add and enable a provider instance (for example **Ollama**, **OpenAI**, or **Azure AI**):
-   - **Ollama (local host with Docker):** Set server URL to `http://host.docker.internal:11434` (enabled via `extra_hosts: host.docker.internal:host-gateway` in `compose*.yaml`) and specify your pulled model (e.g., `llama3.1`, `qwen2.5`, or `mistral`).
-   - **OpenAI / Azure AI:** Enter your API key, endpoint (for Azure), and model name.
+2. Add and enable a compatible provider instance, and configure its connection and credentials as required by that provider.
 3. Inside the provider's action settings, enable **Generate text** (`generate_text`).
 4. Review plugin behavior under **Site Administration > Plugins > Local plugins > Essay AI Grader**:
    - Default fallback rubric
@@ -99,13 +73,7 @@ Ensure Moodle's cron runs regularly (typically every minute in production):
 php admin/cli/cron.php
 ```
 
-To execute queued ad-hoc tasks immediately inside the Docker `moodle` container:
-
-```bash
-docker compose -f compose.dev.yaml exec moodle php /var/www/html/admin/cli/adhoc_task.php --execute
-```
-
-Failed LLM requests are automatically retried by Moodle's ad-hoc task runner (up to 3 attempts) before marking the attempt slot status as `failed`.
+Failed tasks are retried by Moodle's ad-hoc task runner. Where supported by Moodle, the plugin configures a maximum of three attempts; an exhausted task is marked as `failed`.
 
 ---
 
@@ -145,13 +113,6 @@ Run the plugin testsuite (after initializing Moodle's PHPUnit environment):
 vendor/bin/phpunit --testsuite local_essay_ai_grader_testsuite
 ```
 
-Or inside the Docker container:
-
-```bash
-docker compose -f compose.dev.yaml exec moodle php /var/www/html/admin/tool/phpunit/cli/init.php
-docker compose -f compose.dev.yaml exec moodle /var/www/html/vendor/bin/phpunit --configuration /var/www/html/phpunit.xml --testsuite local_essay_ai_grader_testsuite
-```
-
 ### Behat Acceptance Scenarios
 
 Browser acceptance scenarios are defined in:
@@ -165,10 +126,3 @@ Running `@local_essay_ai_grader` scenarios requires a configured Behat database 
 php admin/tool/behat/cli/init.php
 vendor/bin/behat --config /path/to/behatdata/behatrun/behat/behat.yml --tags=@local_essay_ai_grader
 ```
-
----
-
-## Further Documentation
-
-- **[Administrator Guide](../../docs/ADMIN_GUIDE.md):** Docker deployment, `.env` secrets, Ollama networking, global settings, audit log export, and GDPR registry.
-- **[Teacher Guide](../../docs/TEACHER_GUIDE.md):** Writing rubrics, using **Suggest Rubric** and **Grade with AI**, bulk grading, status badges, and FAQ.
